@@ -432,7 +432,7 @@
   }
 }
 
-@utility prose-ncdai {
+@utility prose-fernandes {
   @apply prose-headings:tracking-tight prose-headings:text-balance prose-h2:font-semibold;
   @apply prose-a:font-normal prose-a:wrap-break-word prose-a:text-foreground prose-a:link-underline;
   @apply prose-code:rounded-md prose-code:border prose-code:bg-muted/50 prose-code:px-[0.3rem] prose-code:py-[0.2rem] prose-code:text-sm prose-code:font-normal prose-code:before:content-none prose-code:after:content-none;
@@ -546,3 +546,17 @@
     display: none;
   }
 }
+
+/* Sunglasses easter-egg animation, ported from old untel.github.io */
+@keyframes glass-fly-in {
+  0% { transform: translate(-30%, -50%) scale(0) rotate(0deg); }
+  50% { transform: translate(40%, -30%) scale(0.7) rotate(180deg); }
+  100% { transform: translate(0, 0) scale(1) rotate(365deg); }
+}
+
+@keyframes photo-hue-cycle {
+  0% { filter: hue-rotate(0deg); }
+  50% { filter: hue-rotate(180deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+

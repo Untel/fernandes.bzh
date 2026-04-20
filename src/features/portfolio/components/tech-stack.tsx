@@ -7,7 +7,16 @@ import {
 } from "@/components/base/ui/tooltip"
 
 import { TECH_STACK } from "../data/tech-stack"
+import type { TechStack as TechStackItem } from "../types/tech-stack"
 import { Panel, PanelContent, PanelHeader, PanelTitle } from "./panel"
+
+const SIMPLEICONS_BASE = "https://cdn.simpleicons.org"
+
+function iconUrl(tech: TechStackItem, mode: "light" | "dark"): string {
+  if (!tech.theme) return `${SIMPLEICONS_BASE}/${tech.key}`
+  // Monochrome icons: pin them so they stay visible across themes.
+  return `${SIMPLEICONS_BASE}/${tech.key}/${mode === "light" ? "000000" : "ffffff"}`
+}
 
 export function TechStack() {
   return (
@@ -33,7 +42,7 @@ export function TechStack() {
                         {tech.theme ? (
                           <>
                             <Image
-                              src={`https://assets.chanhdai.com/images/tech-stack-icons/${tech.key}-light.svg`}
+                              src={iconUrl(tech, "light")}
                               alt={`${tech.title} light icon`}
                               width={32}
                               height={32}
@@ -41,7 +50,7 @@ export function TechStack() {
                               unoptimized
                             />
                             <Image
-                              src={`https://assets.chanhdai.com/images/tech-stack-icons/${tech.key}-dark.svg`}
+                              src={iconUrl(tech, "dark")}
                               alt={`${tech.title} dark icon`}
                               width={32}
                               height={32}
@@ -51,7 +60,7 @@ export function TechStack() {
                           </>
                         ) : (
                           <Image
-                            src={`https://assets.chanhdai.com/images/tech-stack-icons/${tech.key}.svg`}
+                            src={iconUrl(tech, "light")}
                             alt={`${tech.title} icon`}
                             width={32}
                             height={32}

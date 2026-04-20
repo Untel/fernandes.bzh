@@ -1,5 +1,3 @@
-import { RssIcon } from "lucide-react"
-
 import { Icons } from "@/components/icons"
 import { SiteFooterInteractiveLogotype } from "@/components/site-footer-brand"
 import { SITE_INFO, SOURCE_CODE_GITHUB_URL } from "@/config/site"
@@ -9,21 +7,26 @@ export function SiteFooter() {
   return (
     <footer className="max-w-screen overflow-x-hidden px-2">
       <div className="screen-line-top mx-auto border-x border-line pt-4 group-has-data-[slot=layout-wide]/layout:container md:max-w-3xl">
-        <p className="mb-1 px-4 text-center font-mono text-sm text-balance text-muted-foreground">
-          Inspired by tailwindcss.com / ui.shadcn.com / vercel.com
-        </p>
-
         <p className="mb-4 px-4 text-center font-mono text-sm text-balance text-muted-foreground">
-          Built by{" "}
+          Forked from{" "}
           <a
             className="font-medium link-underline"
-            href="https://x.com/iamncdai"
+            href="https://github.com/ncdai/chanhdai.com"
             target="_blank"
             rel="noopener"
           >
-            ncdai
+            ncdai/chanhdai.com
+          </a>{" "}
+          by{" "}
+          <a
+            className="font-medium link-underline"
+            href="https://github.com/Untel"
+            target="_blank"
+            rel="noopener"
+          >
+            Adrien Fernandes
           </a>
-          . The source code is available on{" "}
+          . Source on{" "}
           <a
             className="font-medium link-underline"
             href={SOURCE_CODE_GITHUB_URL}
@@ -50,7 +53,7 @@ export function SiteFooter() {
 
             <a
               className="flex items-center text-muted-foreground transition-[color] hover:text-foreground"
-              href="https://x.com/iamncdai?utm_source=chanhdai.com"
+              href="https://x.com/adriuntel?utm_source=fernandes.bzh"
               target="_blank"
               rel="noopener"
               aria-label="X"
@@ -62,7 +65,7 @@ export function SiteFooter() {
 
             <a
               className="flex items-center text-muted-foreground transition-[color] hover:text-foreground"
-              href="https://github.com/ncdai?utm_source=chanhdai.com"
+              href="https://github.com/Untel?utm_source=fernandes.bzh"
               target="_blank"
               rel="noopener"
               aria-label="GitHub"
@@ -74,39 +77,12 @@ export function SiteFooter() {
 
             <a
               className="flex items-center text-muted-foreground transition-[color] hover:text-foreground"
-              href="https://www.linkedin.com/in/ncdai?utm_source=chanhdai.com"
+              href="https://www.linkedin.com/in/adrienfernandes?utm_source=fernandes.bzh"
               target="_blank"
               rel="noopener"
               aria-label="LinkedIn"
             >
               <Icons.linkedin className="size-4" />
-            </a>
-
-            <Separator />
-
-            <a
-              className="flex items-center text-muted-foreground transition-[color] hover:text-foreground"
-              href={`${SITE_INFO.url}/rss`}
-              target="_blank"
-              rel="noopener"
-              aria-label="RSS"
-            >
-              <RssIcon className="size-4" />
-            </a>
-
-            <Separator />
-
-            <a
-              className="flex text-muted-foreground transition-[color] hover:text-foreground"
-              href={
-                process.env.NEXT_PUBLIC_DMCA_URL ||
-                "https://www.dmca.com/ProtectionPro.aspx"
-              }
-              target="_blank"
-              rel="noopener"
-              aria-label="DMCA.com Protection Status"
-            >
-              <Icons.dmca className="h-4.5 w-auto" />
             </a>
           </div>
         </div>

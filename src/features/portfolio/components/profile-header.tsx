@@ -11,12 +11,20 @@ export function ProfileHeader() {
       <div className="shrink-0 border-r border-line">
         <div className="mx-0.5 my-0.75">
           <AvatarElectricEffect>
-            <img
-              className="size-30 rounded-full ring-1 ring-border ring-offset-2 ring-offset-background select-none sm:size-40"
-              alt="Avatar"
-              src={USER.avatar}
-              fetchPriority="high"
-            />
+            <div className="group/photo relative size-30 sm:size-40">
+              <img
+                className="size-full rounded-full object-cover ring-1 ring-border ring-offset-2 ring-offset-background grayscale transition-[filter] duration-300 select-none group-hover/photo:[animation:photo-hue-cycle_0.5s_linear_infinite] group-hover/photo:grayscale-0"
+                alt="Avatar"
+                src={USER.avatar}
+                fetchPriority="high"
+              />
+              <img
+                className="pointer-events-none absolute top-[31%] left-[27%] w-[46%] rotate-[5deg] opacity-0 select-none group-hover/photo:[animation:glass-fly-in_0.4s_linear] group-hover/photo:opacity-100"
+                alt=""
+                src="/sunglasses.png"
+                aria-hidden
+              />
+            </div>
           </AvatarElectricEffect>
         </div>
       </div>

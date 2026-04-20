@@ -1,14 +1,13 @@
 "use client"
 
-import { DownloadIcon, TriangleDashedIcon, TypeIcon } from "lucide-react"
-import Link from "next/link"
+import { TypeIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 import { toast } from "sonner"
 
 import { copyText } from "@/utils/copy"
 
-import { ChanhDaiMark, getMarkSVG } from "./chanhdai-mark"
-import { getWordmarkSVG } from "./chanhdai-wordmark"
+import { BrandMark, getMarkSVG } from "./brand-mark"
+import { getWordmarkSVG } from "./brand-wordmark"
 import {
   ContextMenu,
   ContextMenuContent,
@@ -26,12 +25,12 @@ export function BrandContextMenu({ children }: { children: React.ReactNode }) {
       <ContextMenuContent className="w-fit">
         <ContextMenuItem
           onClick={() => {
-            const svg = getMarkSVG(resolvedTheme === "light" ? "#000" : "#fff")
+            const svg = getMarkSVG()
             copyText(svg)
             toast.success("Mark as SVG copied")
           }}
         >
-          <ChanhDaiMark />
+          <BrandMark />
           Copy Mark as SVG
         </ContextMenuItem>
 
@@ -48,19 +47,7 @@ export function BrandContextMenu({ children }: { children: React.ReactNode }) {
           Copy Logotype as SVG
         </ContextMenuItem>
 
-        <ContextMenuItem asChild>
-          <Link href="/blog/chanhdai-brand">
-            <TriangleDashedIcon />
-            Brand Guidelines
-          </Link>
-        </ContextMenuItem>
-
-        <ContextMenuItem asChild>
-          <a href="https://assets.chanhdai.com/chanhdai-brand.zip" download>
-            <DownloadIcon />
-            Download Brand Assets
-          </a>
-        </ContextMenuItem>
+        {/* TODO: add brand guidelines page and downloadable brand assets */}
       </ContextMenuContent>
     </ContextMenu>
   )

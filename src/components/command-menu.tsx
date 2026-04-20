@@ -12,13 +12,13 @@ import {
   CornerDownLeftIcon,
   DownloadIcon,
   FileTextIcon,
+  GraduationCapIcon,
   LayersIcon,
   MoonStarIcon,
   MousePointer2Icon,
   RssIcon,
   SunMediumIcon,
   TextInitialIcon,
-  TriangleDashedIcon,
   TypeIcon,
 } from "lucide-react"
 import { useTheme } from "next-themes"
@@ -41,8 +41,8 @@ import { useDuckFollowerVisibility } from "@/hooks/use-duck-follower-visibility"
 import { trackEvent } from "@/lib/events"
 import { copyToClipboardWithEvent } from "@/utils/copy"
 
-import { ChanhDaiMark, getMarkSVG } from "./chanhdai-mark"
-import { getWordmarkSVG } from "./chanhdai-wordmark"
+import { BrandMark, getMarkSVG } from "./brand-mark"
+import { getWordmarkSVG } from "./brand-wordmark"
 import { ComponentIcon, Icons } from "./icons"
 import { Button } from "./ui/button"
 import { Kbd, KbdGroup } from "./ui/kbd"
@@ -63,7 +63,7 @@ const MENU_LINKS: CommandLinkItem[] = [
   {
     title: "Home",
     href: "/",
-    icon: <ChanhDaiMark />,
+    icon: <BrandMark />,
     shortcut: "GH",
   },
   {
@@ -113,6 +113,11 @@ const PORTFOLIO_LINKS: CommandLinkItem[] = [
     title: "Experience",
     href: "/#experience",
     icon: <BriefcaseBusinessIcon />,
+  },
+  {
+    title: "Education",
+    href: "/#education",
+    icon: <GraduationCapIcon />,
   },
   {
     title: "Projects",
@@ -362,13 +367,10 @@ export function CommandMenu({
           <CommandGroup heading="Brand Assets">
             <CommandItem
               onSelect={() => {
-                handleCopyText(
-                  getMarkSVG(resolvedTheme === "light" ? "#000" : "#fff"),
-                  "Mark as SVG copied"
-                )
+                handleCopyText(getMarkSVG(), "Mark as SVG copied")
               }}
             >
-              <ChanhDaiMark />
+              <BrandMark />
               Copy Mark as SVG
             </CommandItem>
 
@@ -384,19 +386,7 @@ export function CommandMenu({
               Copy Logotype as SVG
             </CommandItem>
 
-            <CommandItem
-              onSelect={() => handleOpenLink("/blog/chanhdai-brand")}
-            >
-              <TriangleDashedIcon />
-              Brand Guidelines
-            </CommandItem>
-
-            <CommandItem asChild>
-              <a href="https://assets.chanhdai.com/chanhdai-brand.zip" download>
-                <DownloadIcon />
-                Download Brand Assets
-              </a>
-            </CommandItem>
+            {/* TODO: add brand guidelines page and downloadable brand assets */}
           </CommandGroup>
 
           <CommandGroup heading="Theme">
@@ -598,7 +588,7 @@ function CommandMenuFooter() {
       <div className="flex h-10" />
 
       <div className="absolute inset-x-0 bottom-0 flex h-10 items-center justify-between gap-2 rounded-b-2xl border-t px-4 text-xs font-medium">
-        <ChanhDaiMark className="size-6 text-muted-foreground" />
+        <BrandMark className="size-6 text-muted-foreground" />
 
         <div className="flex shrink-0 items-center gap-2 max-sm:hidden">
           <span>{ENTER_ACTION_LABELS[selectedCommandKind]}</span>

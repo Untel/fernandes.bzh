@@ -1,15 +1,20 @@
 {
-  "name": "chanhdai.com",
+  "name": "fernandes.bzh",
   "version": "0.1.0",
-  "description": "A minimal, pixel-perfect dev portfolio, shadcn registry, and blog.",
-  "homepage": "https://chanhdai.com",
+  "description": "Adrien Fernandes — personal portfolio. Forked from chanhdai.com.",
+  "homepage": "https://fernandes.bzh",
   "license": "MIT",
   "author": {
-    "name": "Nguyen Chanh Dai",
-    "email": "dai@chanhdai.com",
-    "url": "https://github.com/ncdai"
+    "name": "Adrien Fernandes",
+    "email": "adrien@fernandes.bzh",
+    "url": "https://github.com/Untel"
   },
   "contributors": [
+    {
+      "name": "Adrien Fernandes",
+      "email": "adrien@fernandes.bzh",
+      "url": "https://github.com/Untel"
+    },
     {
       "name": "Nguyen Chanh Dai",
       "email": "dai@chanhdai.com",
@@ -18,13 +23,13 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ncdai/chanhdai.com.git"
+    "url": "git+https://github.com/Untel/fernandes.bzh.git"
   },
   "scripts": {
-    "dev": "portless ncdai next dev",
+    "dev": "portless fernandes next dev",
     "build": "next build",
     "start": "next start",
-    "preview": "next build && portless ncdai next start",
+    "preview": "next build && portless fernandes next start",
     "lint": "eslint .",
     "lint:fix": "eslint --fix .",
     "check-types": "tsc --noEmit --pretty",
