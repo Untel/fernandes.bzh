@@ -5,10 +5,10 @@ import { ArticleItem } from "@/registry/blocks/blog-02/components/article-item"
 
 export function Blog02() {
   return (
-    <div className="max-w-screen overflow-x-hidden">
-      <div className="container mx-auto px-4 py-8">
-        <div className="border-x border-line">
-          <h2 className="screen-line-top screen-line-bottom ml-4 font-heading text-3xl font-semibold tracking-tight">
+    <div className="max-w-screen overflow-x-clip">
+      <div className="container mx-auto px-4">
+        <div className="border-x border-line py-8">
+          <h2 className="screen-line-top screen-line-bottom ml-4 font-heading text-3xl font-medium tracking-tight">
             Blog
           </h2>
 
@@ -38,11 +38,13 @@ export function Blog02() {
           </div>
 
           <div className="screen-line-top screen-line-bottom flex justify-center py-2">
-            <Button className="gap-2 pr-2.5 pl-3" asChild>
-              <a href="#">
-                View All
-                <ArrowRightIcon />
-              </a>
+            <Button
+              className="gap-2 pr-2.5 pl-3"
+              nativeButton={false}
+              render={<a href="#" />}
+            >
+              View All
+              <ArrowRightIcon />
             </Button>
           </div>
         </div>

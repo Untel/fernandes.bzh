@@ -1,20 +1,21 @@
 "use client"
 
+import { useCallback, useState } from "react"
+import type { Route } from "next"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useCallback, useState } from "react"
 
+import type { NavItem } from "@/types/nav"
+import { useMediaQuery } from "@/hooks/use-media-query"
 import { Button } from "@/components/ui/button"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { useMediaQuery } from "@/hooks/use-media-query"
 import { haptic } from "@/registry/lib/haptic"
-import type { NavItem } from "@/types/nav"
 
-export function NavMobile({ items }: { items: NavItem[] }) {
+export function NavMobile({ items }: { items: NavItem<Route>[] }) {
   const [open, setOpen] = useState(false)
 
   const isDesktop = useMediaQuery("(min-width: 40rem)") // sm breakpoint
@@ -32,20 +33,18 @@ export function NavMobile({ items }: { items: NavItem[] }) {
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange} modal>
-      <PopoverTrigger asChild>
-        <NavMobileTrigger />
-      </PopoverTrigger>
+      <PopoverTrigger render={<NavMobileTrigger />} />
 
       <PopoverContent
         className="w-48 rounded-xl p-1"
         side="top"
         align="center"
         sideOffset={8}
-        onCloseAutoFocus={(e) => e.preventDefault()}
+        finalFocus={false}
       >
         <div className="flex flex-col">
           {items.map((link) => {
-            const active =
+            const isActive =
               pathname === link.href ||
               (link.href === "/" // Home page
                 ? ["/", "/index"].includes(pathname || "")
@@ -55,8 +54,8 @@ export function NavMobile({ items }: { items: NavItem[] }) {
               <Link
                 key={link.href}
                 href={link.href}
-                data-active={active}
-                className="rounded-lg px-3 py-1.5 text-base data-active:bg-accent"
+                aria-current={isActive ? "page" : undefined}
+                className="rounded-lg px-3 py-1.5 text-base aria-[current=page]:bg-accent"
                 onClick={() => handleOpenChange(false)}
               >
                 {link.title}
@@ -69,19 +68,21 @@ export function NavMobile({ items }: { items: NavItem[] }) {
   )
 }
 
+export default NavMobile
+
 function NavMobileTrigger(
   props: Omit<React.ComponentProps<typeof Button>, "children">
 ) {
   return (
     <Button
-      className="group relative flex touch-manipulation flex-col gap-1 border-none before:absolute before:-inset-x-2 before:-top-8 before:-bottom-1 active:scale-none data-open:bg-accent"
+      className="group relative flex touch-manipulation flex-col gap-1 border-none before:absolute before:-inset-x-2 before:-top-8 before:-bottom-1 active:scale-none aria-expanded:bg-accent"
       variant="ghost"
       size="icon-sm"
       aria-label="Toggle Menu"
       {...props}
     >
-      <span className="flex h-0.5 w-4 transform rounded-[1px] bg-foreground transition-transform group-data-[state=open]:translate-y-0.75 group-data-[state=open]:rotate-45" />
-      <span className="flex h-0.5 w-4 transform rounded-[1px] bg-foreground transition-transform group-data-[state=open]:-translate-y-0.75 group-data-[state=open]:-rotate-45" />
+      <span className="flex h-0.5 w-4 transform rounded-[1px] bg-foreground transition-transform group-data-popup-open:translate-y-0.75 group-data-popup-open:rotate-45" />
+      <span className="flex h-0.5 w-4 transform rounded-[1px] bg-foreground transition-transform group-data-popup-open:-translate-y-0.75 group-data-popup-open:-rotate-45" />
     </Button>
   )
 }

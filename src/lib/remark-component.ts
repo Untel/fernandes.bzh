@@ -1,10 +1,11 @@
 import fs from "node:fs"
 import path from "node:path"
-
 import { visit } from "unist-util-visit"
 
-import { Index } from "@/__registry__/index"
 import type { UnistNode, UnistTree } from "@/types/unist"
+import { Index } from "@/registry/__index__"
+import { getDocDependencyLines } from "@/features/doc/lib/doc-dependencies"
+import { getInstallPrompt } from "@/features/doc/lib/install-prompt"
 
 import { fixImport } from "./registry"
 
@@ -33,7 +34,7 @@ export function remarkComponent() {
           let src: string
 
           if (srcPath) {
-            src = path.join(process.cwd(), srcPath)
+            src = path.join(/*turbopackIgnore: true*/ process.cwd(), srcPath)
           } else {
             const component = Index[name]
             src = fileName
@@ -51,7 +52,10 @@ export function remarkComponent() {
 
           // Read the source file.
           const filePath = src
-          let source = fs.readFileSync(filePath, "utf8")
+          let source = fs.readFileSync(
+            /*turbopackIgnore: true*/ filePath,
+            "utf8"
+          )
 
           // Replace imports.
           // TODO: Use @swc/core and a visitor to replace this.
@@ -82,6 +86,32 @@ export function remarkComponent() {
         }
       }
 
+      if (node.name === "DocDependencies") {
+        const name = getNodeAttributeByName(node, "name")?.value as string
+
+        if (parent && typeof index === "number") {
+          const paragraphs = getDocDependencyLines(name).map((line) => ({
+            type: "paragraph",
+            children: [{ type: "text", value: line }],
+          }))
+
+          parent.children.splice(index, 1, ...paragraphs)
+
+          // The node count can change, so resume right after the replacement.
+          return index + paragraphs.length
+        }
+      }
+
+      if (node.name === "InstallPrompt") {
+        const name = getNodeAttributeByName(node, "name")?.value as string
+        const prompt = getInstallPrompt(name)
+
+        if (prompt && parent && typeof index === "number") {
+          const codeBlock = { type: "code", lang: "text", value: prompt }
+          parent.children.splice(index, 1, codeBlock)
+        }
+      }
+
       if (node.name === "ComponentPreview") {
         const name = getNodeAttributeByName(node, "name")?.value as string
 
@@ -96,7 +126,10 @@ export function remarkComponent() {
 
           // Read the source file.
           const filePath = src
-          let source = fs.readFileSync(filePath, "utf8")
+          let source = fs.readFileSync(
+            /*turbopackIgnore: true*/ filePath,
+            "utf8"
+          )
 
           // Replace imports.
           // TODO: Use @swc/core and a visitor to replace this.

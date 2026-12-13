@@ -82,7 +82,7 @@ export function TestimonialAvatarRing({
     <div
       data-slot="testimonial-avatar-ring"
       className={cn(
-        "pointer-events-none absolute inset-0 rounded-full ring-1 ring-black/10 ring-inset dark:ring-white/15",
+        "pointer-events-none absolute inset-0 rounded-full inset-ring-1 inset-ring-black/10 dark:inset-ring-white/15",
         className
       )}
       {...props}
@@ -98,7 +98,7 @@ export function TestimonialAuthorName({
     <div
       data-slot="testimonial-author-name"
       className={cn(
-        "flex items-center gap-1.5 text-sm leading-4 font-semibold text-foreground",
+        "flex items-center gap-1.5 text-sm/4.5 font-semibold text-foreground",
         className
       )}
       {...props}
@@ -113,10 +113,7 @@ export function TestimonialAuthorTagline({
   return (
     <div
       data-slot="testimonial-author-tagline"
-      className={cn(
-        "text-xs leading-4 text-balance text-muted-foreground",
-        className
-      )}
+      className={cn("text-xs/4 text-balance text-muted-foreground", className)}
       {...props}
     />
   )

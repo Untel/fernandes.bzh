@@ -9,14 +9,14 @@ export type User = {
   /** e.g. "he/him", "she/her", "they/them" */
   pronouns: string
   bio: string
-  /** Short phrases rotated in UI (e.g., homepage flip effect) */
-  flipSentences: string[]
+  /** Short phrases about the person, swapped in the profile header */
+  taglines: string[]
   /** General location for display */
   address: string
   /** E.164 format, base64 encoded (https://t.io.vn/base64-string-converter) */
-  phoneNumber: string
+  phoneNumberB64: string
   /** base64 encoded (https://t.io.vn/base64-string-converter) */
-  email: string
+  emailB64: string
   /** Personal/homepage URL */
   website: string
   /** Primary/current role shown on profile */
@@ -32,8 +32,12 @@ export type User = {
   about: string
   /** Public URL to avatar image */
   avatar: string
+  avatarOutline: string
+  avatarMonochrome: string
   /** Open Graph image URL for social sharing */
   ogImage: string
+  /** Open Graph video URL for social sharing */
+  ogVideo: string
   /** Audio URL for name pronunciation */
   namePronunciationUrl: string
   /** SEO keywords list for metadata */

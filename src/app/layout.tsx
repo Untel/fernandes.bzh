@@ -1,24 +1,30 @@
 import "@/styles/globals.css"
 
-import { GoogleTagManager } from "@next/third-parties/google"
 import type { Metadata, Viewport } from "next"
 import Script from "next/script"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 import type { WebSite, WithContext } from "schema-dts"
 
-import { DuckFollower } from "@/components/duck-follower"
-import { Providers } from "@/components/providers"
-import { META_THEME_COLORS, SITE_INFO, X_HANDLE } from "@/config/site"
-import { USER } from "@/features/portfolio/data/user"
+import { JSON_LD_ID, personJsonLd } from "@/config/json-ld"
+import {
+  META_THEME_COLORS,
+  SITE_INFO,
+  SITE_OPEN_GRAPH,
+  X_HANDLE,
+} from "@/config/site"
 import { fontVariables } from "@/lib/fonts"
+import { JsonLdScript } from "@/lib/json-ld"
+import { Providers } from "@/components/providers"
+import { USER } from "@/features/portfolio/data/user"
 
 function getWebSiteJsonLd(): WithContext<WebSite> {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": JSON_LD_ID.website,
     name: SITE_INFO.name,
     url: SITE_INFO.url,
-    alternateName: [USER.username],
+    author: personJsonLd,
   }
 }
 
@@ -52,32 +58,13 @@ export const metadata: Metadata = {
     },
   ],
   creator: USER.displayName,
-  openGraph: {
-    siteName: SITE_INFO.name,
-    url: "/",
-    type: "profile",
-    locale: "en_US",
-    firstName: USER.firstName,
-    lastName: USER.lastName,
-    username: USER.username,
-    gender: USER.gender,
-    images: [
-      {
-        url: SITE_INFO.ogImage,
-        width: 1200,
-        height: 630,
-        alt: SITE_INFO.name,
-      },
-    ],
-  },
+  openGraph: SITE_OPEN_GRAPH,
   twitter: {
     card: "summary_large_image",
     site: X_HANDLE,
     creator: X_HANDLE,
     images: [SITE_INFO.ogImage],
   },
-  // TODO: render a 180x180 apple-touch-icon.png from /public/brand-mark.svg
-  // and drop it at /public/apple-touch-icon.png for crisp iOS home-screen icons.
   icons: {
     icon: [
       {
@@ -86,7 +73,7 @@ export const metadata: Metadata = {
       },
     ],
     apple: {
-      url: "/brand-mark.svg",
+      url: "/brand-mark-square.svg",
       type: "image/svg+xml",
     },
   },
@@ -117,23 +104,22 @@ export default function RootLayout({
          */}
         <Script src={`data:text/javascript;base64,${btoa(darkModeScript)}`} />
         <script
-          type="application/ld+json"
+          type="text/javascript"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(getWebSiteJsonLd()).replace(/</g, "\\u003c"),
+            __html: `
+              try {
+                var value = localStorage.getItem('sidebarOpen');
+                document.documentElement.dataset.sidebarOpen = JSON.parse(value || 'true');
+              } catch(_) {}
+            `,
           }}
         />
+        <JsonLdScript data={getWebSiteJsonLd()} />
       </head>
-
-      {process.env.NEXT_PUBLIC_GTM_ID && (
-        <GoogleTagManager gtmId={process.env.NEXT_PUBLIC_GTM_ID} />
-      )}
 
       <body>
         <Providers>
-          <NuqsAdapter>
-            {children}
-            <DuckFollower />
-          </NuqsAdapter>
+          <NuqsAdapter>{children}</NuqsAdapter>
         </Providers>
       </body>
     </html>

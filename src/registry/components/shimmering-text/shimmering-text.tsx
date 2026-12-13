@@ -1,8 +1,8 @@
 "use client"
 
+import * as React from "react"
 import type { Variants } from "motion/react"
 import { motion } from "motion/react"
-import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -69,10 +69,12 @@ export function ShimmeringText({
           initial="stopped"
           animate={isStopped ? "stopped" : "running"}
           variants={createCharVariants(i)}
+          aria-hidden
         >
           {char}
         </motion.span>
       ))}
+      <span className="sr-only">{text}</span>
     </motion.span>
   )
 }

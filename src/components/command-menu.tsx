@@ -1,31 +1,30 @@
 "use client"
 
+import React, { useCallback, useEffect, useMemo, useState } from "react"
+import { copyToClipboardWithEvent } from "@/utils/copy"
 import { useRouter } from "@bprogress/next/app"
 import { useTiks } from "@rexa-developer/tiks/react"
-import { useCommandState } from "cmdk"
 import {
-  AwardIcon,
   BookmarkIcon,
   BoxIcon,
   BriefcaseBusinessIcon,
-  CircleCheckBigIcon,
   CornerDownLeftIcon,
   DownloadIcon,
   FileTextIcon,
   GraduationCapIcon,
   LayersIcon,
+  MonitorIcon,
   MoonStarIcon,
-  MousePointer2Icon,
-  RssIcon,
   SunMediumIcon,
   TextInitialIcon,
   TypeIcon,
 } from "lucide-react"
 import { useTheme } from "next-themes"
-import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { useHotkeys } from "react-hotkeys-hook"
-import { toast } from "sonner"
 
+import { trackEvent } from "@/lib/events"
+import { useClickSound } from "@/hooks/soundcn/use-click-sound"
+import { useMutationObserver } from "@/hooks/use-mutation-observer"
 import {
   CommandDialog,
   CommandEmpty,
@@ -35,23 +34,32 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command"
+import { toast } from "@/components/ui/toast"
+import { trackBookmarkClick } from "@/features/bookmark/lib/analytics"
+import { getBookmarkExternalHref } from "@/features/bookmark/lib/bookmark-link"
+import type { BookmarkPreview } from "@/features/bookmark/types"
 import type { DocPreview } from "@/features/doc/types/document"
+import { SOCIAL_ICONS } from "@/features/portfolio/components/social-link-icons"
 import { SOCIAL_LINKS } from "@/features/portfolio/data/social-links"
-import { useDuckFollowerVisibility } from "@/hooks/use-duck-follower-visibility"
-import { trackEvent } from "@/lib/events"
-import { copyToClipboardWithEvent } from "@/utils/copy"
 
 import { BrandMark, getMarkSVG } from "./brand-mark"
 import { getWordmarkSVG } from "./brand-wordmark"
-import { ComponentIcon, Icons } from "./icons"
+import { GridViewIcon, NewsIcon, ReactIcon, SearchIcon } from "./icons"
 import { Button } from "./ui/button"
 import { Kbd, KbdGroup } from "./ui/kbd"
-import { Separator } from "./ui/separator"
+
+type CommandKind =
+  | "command"
+  | "page"
+  | "link"
+  | "component"
+  | "block"
+  | "bookmark"
 
 type CommandLinkItem = {
   title: string
   href: string
-
+  kind: CommandKind
   icon?: React.ReactElement
   iconImage?: string
   shortcut?: string
@@ -59,139 +67,102 @@ type CommandLinkItem = {
   openInNewTab?: boolean
 }
 
-const MENU_LINKS: CommandLinkItem[] = [
-  {
-    title: "Home",
-    href: "/",
-    icon: <BrandMark />,
-    shortcut: "GH",
-  },
-  {
-    title: "Components",
-    href: "/components",
-    icon: <Icons.react />,
-    shortcut: "GC",
-  },
-  {
-    title: "Blocks",
-    href: "/blocks",
-    icon: <Icons.gridView />,
-    shortcut: "GB",
-  },
-  {
-    title: "Blog",
-    href: "/blog",
-    icon: <Icons.news />,
-    shortcut: "GL",
-  },
-  {
-    title: "Sponsors",
-    href: "/sponsors",
-    icon: <Icons.favourite />,
-    shortcut: "GS",
-  },
-  {
-    title: "Testimonials",
-    href: "/testimonials",
-    icon: <Icons.bookHeart />,
-    shortcut: "GT",
-  },
-]
-
-const PORTFOLIO_LINKS: CommandLinkItem[] = [
-  {
-    title: "About",
-    href: "/#about",
-    icon: <TextInitialIcon />,
-  },
-  {
-    title: "Tech Stack",
-    href: "/#stack",
-    icon: <LayersIcon />,
-  },
-  {
-    title: "Experience",
-    href: "/#experience",
-    icon: <BriefcaseBusinessIcon />,
-  },
-  {
-    title: "Education",
-    href: "/#education",
-    icon: <GraduationCapIcon />,
-  },
-  {
-    title: "Projects",
-    href: "/#projects",
-    icon: <BoxIcon />,
-  },
-  {
-    title: "Honors & Awards",
-    href: "/#awards",
-    icon: <AwardIcon />,
-  },
-  {
-    title: "Certifications",
-    href: "/#certs",
-    icon: <CircleCheckBigIcon />,
-  },
-  {
-    title: "Bookmarks",
-    href: "/#bookmarks",
-    icon: <BookmarkIcon />,
-  },
-  {
-    title: "Download vCard",
-    href: "/vcard",
-    icon: <DownloadIcon />,
-  },
-]
-
-const SOCIAL_LINK_ITEMS: CommandLinkItem[] = SOCIAL_LINKS.map((item) => ({
-  title: item.title,
-  href: item.href,
-  iconImage: item.icon,
-  openInNewTab: true,
-}))
-
-const OTHER_LINK_ITEMS: CommandLinkItem[] = [
-  {
-    title: "llms.txt",
-    href: "/llms.txt",
-    icon: <FileTextIcon />,
-    openInNewTab: true,
-  },
-  {
-    title: "RSS Feed",
-    href: "/rss",
-    icon: <RssIcon />,
-    openInNewTab: true,
-  },
-]
-
 type BlockItem = {
   name: string
   description: string
   categories: string[]
 }
 
+const MENU_LINKS: CommandLinkItem[] = [
+  {
+    title: "Home",
+    href: "/",
+    kind: "page",
+    icon: <BrandMark />,
+    shortcut: "GH",
+  },
+]
+
+const PORTFOLIO_LINKS: CommandLinkItem[] = [
+  {
+    title: "Hello",
+    href: "/#hello",
+    kind: "page",
+    icon: <TextInitialIcon />,
+  },
+  {
+    title: "Stack",
+    href: "/#stack",
+    kind: "page",
+    icon: <LayersIcon />,
+  },
+  {
+    title: "Experience",
+    href: "/#experience",
+    kind: "page",
+    icon: <BriefcaseBusinessIcon />,
+  },
+  {
+    title: "Education",
+    href: "/#education",
+    kind: "page",
+    icon: <GraduationCapIcon />,
+  },
+  {
+    title: "Projects",
+    href: "/#projects",
+    kind: "page",
+    icon: <BoxIcon />,
+  },
+]
+
+const SOCIAL_LINK_ITEMS: CommandLinkItem[] = SOCIAL_LINKS.map((item) => ({
+  title: item.title,
+  href: item.href,
+  kind: "link",
+  icon: SOCIAL_ICONS[item.name],
+  openInNewTab: true,
+}))
+
+const OTHER_LINK_ITEMS: CommandLinkItem[] = [
+  {
+    title: "Download vCard",
+    href: "/vcard",
+    kind: "command",
+    icon: <DownloadIcon />,
+  },
+  {
+    title: "llms.txt",
+    href: "/llms.txt",
+    kind: "link",
+    icon: <FileTextIcon />,
+    openInNewTab: true,
+  },
+]
+
 export function CommandMenu({
   docs,
   blocks,
+  bookmarks,
   enabledHotkeys = false,
 }: {
   docs: DocPreview[]
   blocks: BlockItem[]
+  bookmarks: BookmarkPreview[]
   enabledHotkeys?: boolean
 }) {
   const router = useRouter()
 
-  const { setTheme, resolvedTheme } = useTheme()
+  const { setTheme } = useTheme()
 
   const [open, setOpen] = useState(false)
 
-  const [, setIsDuckFollowerVisible] = useDuckFollowerVisibility()
+  const [selectedCommandKind, setSelectedCommandKind] =
+    useState<CommandKind | null>(null)
 
-  const { click } = useTiks()
+  const [click] = useClickSound()
+
+  const { success: tiksSuccess } = useTiks()
 
   useHotkeys(
     "mod+k, slash",
@@ -236,17 +207,21 @@ export function CommandMenu({
     [router]
   )
 
-  const handleCopyText = useCallback((text: string, message: string) => {
-    setOpen(false)
-    copyToClipboardWithEvent(text, {
-      name: "command_menu_action",
-      properties: {
-        action: "copy",
-        text: text,
-      },
-    })
-    toast.success(message)
-  }, [])
+  const handleCopyText = useCallback(
+    (text: string, message: string) => {
+      setOpen(false)
+      copyToClipboardWithEvent(text, {
+        name: "command_menu_action",
+        properties: {
+          action: "copy",
+          text: text,
+        },
+      })
+      toast.add({ type: "success", title: message })
+      tiksSuccess()
+    },
+    [tiksSuccess]
+  )
 
   const createThemeHandler = useCallback(
     (theme: "light" | "dark" | "system") => () => {
@@ -266,44 +241,130 @@ export function CommandMenu({
     [click, setTheme]
   )
 
-  const handleToggleDuckFollower = useCallback(() => {
-    setOpen(false)
-    setIsDuckFollowerVisible((isVisible) => !isVisible)
-
-    trackEvent({
-      name: "command_menu_action",
-      properties: {
-        action: "toggle_duck_follower",
-      },
-    })
-  }, [setIsDuckFollowerVisible])
-
-  const { componentLinks, blogLinks } = useMemo(
-    () => ({
-      componentLinks: docs
+  const components = useMemo(
+    () =>
+      docs
         .filter((doc) => doc.category === "components")
         .sort((a, b) =>
           a.title.localeCompare(b.title, "en", {
             sensitivity: "base",
           })
-        )
-        .map(docToCommandLinkItem),
-      blogLinks: docs
-        .filter((doc) => doc.category !== "components")
-        .map(docToCommandLinkItem),
-    }),
+        ),
     [docs]
   )
 
-  const blockLinks = useMemo(
+  const componentsGroup = useMemo(() => {
+    if (!components || components.length === 0) {
+      return null
+    }
+
+    return (
+      <CommandGroup heading="Components">
+        {components.map((component) => {
+          return (
+            <CommandMenuItem
+              key={component.slug}
+              keywords={["component"]}
+              onHighlight={() => {
+                setSelectedCommandKind("component")
+              }}
+              onSelect={() => {
+                handleOpenLink(`/components/${component.slug}`)
+              }}
+            >
+              <ReactIcon />
+              <p className="line-clamp-1">{component.title}</p>
+            </CommandMenuItem>
+          )
+        })}
+      </CommandGroup>
+    )
+  }, [components, handleOpenLink])
+
+  const blocksGroup = useMemo(() => {
+    if (!blocks || blocks.length === 0) {
+      return null
+    }
+
+    return (
+      <CommandGroup heading="Blocks">
+        {blocks.map((block) => {
+          return (
+            <CommandMenuItem
+              key={block.name}
+              keywords={["block"]}
+              onHighlight={() => {
+                setSelectedCommandKind("block")
+              }}
+              onSelect={() => {
+                handleOpenLink(`/blocks/${block.categories[0]}/${block.name}`)
+              }}
+            >
+              <GridViewIcon />
+              <p className="line-clamp-1">{block.description}</p>
+              <span className="ml-auto font-mono text-xs font-normal text-muted-foreground tabular-nums max-sm:hidden">
+                {block.name}
+              </span>
+            </CommandMenuItem>
+          )
+        })}
+      </CommandGroup>
+    )
+  }, [blocks, handleOpenLink])
+
+  const blogLinks = useMemo(
     () =>
-      blocks.map((block) => ({
-        title: block.name,
-        href: `/blocks/${block.categories[0]}/${block.name}`,
-        keywords: ["block"],
-      })),
-    [blocks]
+      docs
+        .filter((doc) => doc.category === "blog")
+        .map<CommandLinkItem>((doc) => ({
+          title: doc.title,
+          href: `/blog/${doc.slug}`,
+          kind: "page",
+          keywords: ["blog"],
+        })),
+    [docs]
   )
+
+  const bookmarksGroup = useMemo(() => {
+    if (!bookmarks || bookmarks.length === 0) {
+      return null
+    }
+
+    return (
+      <CommandGroup heading="Bookmarks">
+        {bookmarks.map((bookmark) => {
+          return (
+            <CommandMenuItem
+              key={bookmark.url}
+              keywords={["bookmark"]}
+              onHighlight={() => {
+                setSelectedCommandKind("bookmark")
+              }}
+              onSelect={() => {
+                trackBookmarkClick({
+                  url: bookmark.url,
+                  surface: "palette",
+                })
+
+                handleOpenLink(getBookmarkExternalHref(bookmark.url), true)
+              }}
+            >
+              <BookmarkIcon />
+              <p className="line-clamp-1">{bookmark.title}</p>
+            </CommandMenuItem>
+          )
+        })}
+      </CommandGroup>
+    )
+  }, [bookmarks, handleOpenLink])
+
+  const handleLinkHighlight = useCallback((link: CommandLinkItem) => {
+    setSelectedCommandKind(link.kind)
+  }, [])
+
+  const handleCommandHighlight = useCallback(() => {
+    setSelectedCommandKind("command")
+  }, [])
 
   return (
     <>
@@ -322,138 +383,136 @@ export function CommandMenu({
       <CommandDialog open={open} onOpenChange={setOpen}>
         <CommandMenuInput />
 
-        <CommandList className="min-h-80 supports-timeline-scroll:scroll-fade-effect-y">
-          <CommandEmpty>No results found.</CommandEmpty>
+        <div className="rounded-xl bg-background ring-1 ring-border">
+          <CommandList className="min-h-80 scroll-fade scroll-py-(--scroll-fade-size) scroll-fade-10">
+            <CommandEmpty>No results found.</CommandEmpty>
 
-          <CommandLinkGroup
-            heading="Menu"
-            links={MENU_LINKS}
-            onLinkSelect={handleOpenLink}
-          />
+            <CommandLinkGroup
+              heading="Menu"
+              links={MENU_LINKS}
+              onLinkHighlight={handleLinkHighlight}
+              onLinkSelect={handleOpenLink}
+            />
 
-          <CommandLinkGroup
-            heading="Portfolio"
-            links={PORTFOLIO_LINKS}
-            onLinkSelect={handleOpenLink}
-          />
+            <CommandLinkGroup
+              heading="Portfolio"
+              links={PORTFOLIO_LINKS}
+              onLinkHighlight={handleLinkHighlight}
+              onLinkSelect={handleOpenLink}
+            />
 
-          <CommandLinkGroup
-            heading="Components"
-            links={componentLinks}
-            fallbackIcon={<Icons.react />}
-            onLinkSelect={handleOpenLink}
-          />
+            {componentsGroup}
 
-          <CommandLinkGroup
-            heading="Blocks"
-            links={blockLinks}
-            fallbackIcon={<Icons.gridView />}
-            onLinkSelect={handleOpenLink}
-          />
+            {blocksGroup}
 
-          <CommandLinkGroup
-            heading="Blog"
-            links={blogLinks}
-            fallbackIcon={<Icons.news />}
-            onLinkSelect={handleOpenLink}
-          />
+            <CommandLinkGroup
+              heading="Blog"
+              links={blogLinks}
+              fallbackIcon={<NewsIcon />}
+              onLinkHighlight={handleLinkHighlight}
+              onLinkSelect={handleOpenLink}
+            />
 
-          <CommandLinkGroup
-            heading="Social Links"
-            links={SOCIAL_LINK_ITEMS}
-            onLinkSelect={handleOpenLink}
-          />
+            {bookmarksGroup}
 
-          <CommandGroup heading="Brand Assets">
-            <CommandItem
-              onSelect={() => {
-                handleCopyText(getMarkSVG(), "Mark as SVG copied")
-              }}
-            >
-              <BrandMark />
-              Copy Mark as SVG
-            </CommandItem>
+            <CommandLinkGroup
+              heading="Social Links"
+              links={SOCIAL_LINK_ITEMS}
+              onLinkHighlight={handleLinkHighlight}
+              onLinkSelect={handleOpenLink}
+            />
 
-            <CommandItem
-              onSelect={() => {
-                handleCopyText(
-                  getWordmarkSVG(resolvedTheme === "light" ? "#000" : "#fff"),
-                  "Logotype as SVG copied"
-                )
-              }}
-            >
-              <TypeIcon />
-              Copy Logotype as SVG
-            </CommandItem>
+            <CommandGroup heading="Brand Assets">
+              <CommandMenuItem
+                onHighlight={handleCommandHighlight}
+                onSelect={() => {
+                  handleCopyText(getMarkSVG(), "Mark as SVG copied")
+                }}
+              >
+                <BrandMark />
+                Copy Mark as SVG
+              </CommandMenuItem>
 
-            {/* TODO: add brand guidelines page and downloadable brand assets */}
-          </CommandGroup>
+              <CommandMenuItem
+                onHighlight={handleCommandHighlight}
+                onSelect={() => {
+                  handleCopyText(getWordmarkSVG(), "Logotype as SVG copied")
+                }}
+              >
+                <TypeIcon />
+                Copy Logotype as SVG
+              </CommandMenuItem>
+            </CommandGroup>
 
-          <CommandGroup heading="Theme">
-            <CommandItem
-              keywords={["theme"]}
-              onSelect={createThemeHandler("light")}
-            >
-              <SunMediumIcon />
-              Light
-            </CommandItem>
-            <CommandItem
-              keywords={["theme"]}
-              onSelect={createThemeHandler("dark")}
-            >
-              <MoonStarIcon />
-              Dark
-            </CommandItem>
-            <CommandItem
-              keywords={["theme"]}
-              onSelect={createThemeHandler("system")}
-            >
-              <Icons.contrast />
-              Auto
-            </CommandItem>
-          </CommandGroup>
+            <CommandGroup heading="Theme">
+              <CommandMenuItem
+                keywords={["theme"]}
+                onHighlight={handleCommandHighlight}
+                onSelect={createThemeHandler("light")}
+              >
+                <SunMediumIcon />
+                Light
+              </CommandMenuItem>
+              <CommandMenuItem
+                keywords={["theme"]}
+                onHighlight={handleCommandHighlight}
+                onSelect={createThemeHandler("dark")}
+              >
+                <MoonStarIcon />
+                Dark
+              </CommandMenuItem>
+              <CommandMenuItem
+                keywords={["theme"]}
+                onHighlight={handleCommandHighlight}
+                onSelect={createThemeHandler("system")}
+              >
+                <MonitorIcon />
+                System
+              </CommandMenuItem>
+            </CommandGroup>
 
-          <CommandGroup heading="Interactive Features">
-            <CommandItem onSelect={handleToggleDuckFollower}>
-              <MousePointer2Icon />
-              Toggle Duck Follower
-            </CommandItem>
-          </CommandGroup>
+            <CommandLinkGroup
+              heading="Other"
+              links={OTHER_LINK_ITEMS}
+              onLinkHighlight={handleLinkHighlight}
+              onLinkSelect={handleOpenLink}
+            />
+          </CommandList>
+        </div>
 
-          <CommandLinkGroup
-            heading="Other"
-            links={OTHER_LINK_ITEMS}
-            onLinkSelect={handleOpenLink}
-          />
-        </CommandList>
-
-        <CommandMenuFooter />
+        <CommandMenuFooter selectedCommandKind={selectedCommandKind} />
       </CommandDialog>
     </>
   )
 }
 
+export default CommandMenu
+
 function CommandMenuTrigger({ ...props }: React.ComponentProps<typeof Button>) {
   return (
     <Button
       data-slot="command-menu-trigger"
-      className="gap-1.5 rounded-full text-muted-foreground shadow-none select-none hover:bg-background hover:text-muted-foreground dark:hover:bg-input/30"
-      variant="outline"
+      className="gap-1.5 border-none px-1.5 text-muted-foreground will-change-[scale] select-none"
+      variant="ghost"
       size="sm"
       {...props}
     >
-      <Icons.search />
+      <SearchIcon />
 
-      <span className="font-sans text-sm/4 font-medium sm:hidden">Search…</span>
+      <span className="font-sans text-sm/4 font-medium sm:sr-only">
+        Search…
+      </span>
 
-      <KbdGroup className="hidden sm:in-[.os-macos_&]:flex">
-        <Kbd className="w-5 min-w-5">⌘</Kbd>
-        <Kbd className="w-5 min-w-5">K</Kbd>
+      {/* Tablets rarely have a keyboard, and the header has no room for the
+      hint until md. */}
+      <KbdGroup className="hidden gap-0.75 md:in-[.os-macos_&]:flex">
+        <Kbd className="w-5 min-w-auto">⌘</Kbd>
+        <Kbd className="w-5 min-w-auto">K</Kbd>
       </KbdGroup>
 
-      <KbdGroup className="hidden sm:not-[.os-macos_&]:flex">
+      <KbdGroup className="hidden gap-0.75 md:not-[.os-macos_&]:flex">
         <Kbd>Ctrl</Kbd>
-        <Kbd className="w-5 min-w-5">K</Kbd>
+        <Kbd className="w-5 min-w-auto">K</Kbd>
       </KbdGroup>
     </Button>
   )
@@ -487,15 +546,47 @@ function CommandMenuInput() {
   )
 }
 
+function CommandMenuItem({
+  children,
+  onHighlight,
+  ...props
+}: React.ComponentProps<typeof CommandItem> & {
+  onHighlight?: () => void
+  "data-selected"?: string
+  "aria-selected"?: string
+}) {
+  const ref = React.useRef<HTMLDivElement>(null)
+
+  useMutationObserver(ref, (mutations) => {
+    mutations.forEach((mutation) => {
+      if (
+        mutation.type === "attributes" &&
+        mutation.attributeName === "aria-selected" &&
+        ref.current?.getAttribute("aria-selected") === "true"
+      ) {
+        onHighlight?.()
+      }
+    })
+  })
+
+  return (
+    <CommandItem ref={ref} {...props}>
+      {children}
+    </CommandItem>
+  )
+}
+
 function CommandLinkGroup({
   heading,
   links,
   fallbackIcon,
+  onLinkHighlight,
   onLinkSelect,
 }: {
   heading: string
   links: CommandLinkItem[]
   fallbackIcon?: React.ReactElement
+  onLinkHighlight: (link: CommandLinkItem) => void
   onLinkSelect: (href: string, openInNewTab?: boolean) => void
 }) {
   return (
@@ -504,14 +595,15 @@ function CommandLinkGroup({
         const icon = link?.icon ?? fallbackIcon ?? <React.Fragment />
 
         return (
-          <CommandItem
+          <CommandMenuItem
             key={link.href}
             keywords={link.keywords}
+            onHighlight={() => onLinkHighlight(link)}
             onSelect={() => onLinkSelect(link.href, link.openInNewTab)}
           >
             {link?.iconImage ? (
               <img
-                className="size-4 rounded-sm corner-squircle supports-corner-shape:rounded-[50%]"
+                className="size-4 rounded-sm"
                 src={link.iconImage}
                 alt={link.title}
               />
@@ -526,94 +618,41 @@ function CommandLinkGroup({
                 {link.shortcut}
               </CommandShortcut>
             )}
-          </CommandItem>
+          </CommandMenuItem>
         )
       })}
     </CommandGroup>
   )
 }
 
-type CommandKind = "command" | "page" | "link"
-
-type CommandMetaMap = Map<
-  string,
-  {
-    commandKind: CommandKind
-  }
->
-
-function buildCommandMetaMap() {
-  const commandMetaMap: CommandMetaMap = new Map()
-
-  commandMetaMap.set("Download vCard", { commandKind: "command" })
-
-  commandMetaMap.set("Light", { commandKind: "command" })
-  commandMetaMap.set("Dark", { commandKind: "command" })
-  commandMetaMap.set("Auto", { commandKind: "command" })
-
-  commandMetaMap.set("Copy Mark as SVG", {
-    commandKind: "command",
-  })
-  commandMetaMap.set("Copy Logotype as SVG", {
-    commandKind: "command",
-  })
-  commandMetaMap.set("Download Brand Assets", {
-    commandKind: "command",
-  })
-
-  SOCIAL_LINK_ITEMS.forEach((item) => {
-    commandMetaMap.set(item.title, {
-      commandKind: "link",
-    })
-  })
-
-  return commandMetaMap
-}
-
-const COMMAND_META_MAP = buildCommandMetaMap()
-
 const ENTER_ACTION_LABELS: Record<CommandKind, string> = {
-  command: "Run Command",
-  page: "Go to Page",
-  link: "Open Link",
+  command: "Run command",
+  page: "Go to page",
+  link: "Open link",
+  component: "Go to component",
+  block: "Go to block",
+  bookmark: "Open bookmark",
 }
 
-function CommandMenuFooter() {
-  const selectedCommandKind = useCommandState(
-    (state) => COMMAND_META_MAP.get(state.value)?.commandKind ?? "page"
-  )
-
+function CommandMenuFooter({
+  selectedCommandKind,
+}: {
+  selectedCommandKind: CommandKind | null
+}) {
   return (
     <>
       <div className="flex h-10" />
 
-      <div className="absolute inset-x-0 bottom-0 flex h-10 items-center justify-between gap-2 rounded-b-2xl border-t px-4 text-xs font-medium">
+      <div className="absolute inset-x-0 bottom-0 flex h-10 items-center justify-between gap-2 rounded-b-2xl px-4 text-xs font-medium">
         <BrandMark className="size-6 text-muted-foreground" />
 
-        <div className="flex shrink-0 items-center gap-2 max-sm:hidden">
-          <span>{ENTER_ACTION_LABELS[selectedCommandKind]}</span>
+        <div className="flex items-center gap-2 max-sm:hidden">
+          <span>{ENTER_ACTION_LABELS[selectedCommandKind ?? "page"]}</span>
           <Kbd>
             <CornerDownLeftIcon />
           </Kbd>
-          <Separator
-            orientation="vertical"
-            className="data-vertical:h-4 data-vertical:self-center"
-          />
-          <span className="text-muted-foreground">Exit</span>
-          <Kbd>Esc</Kbd>
         </div>
       </div>
     </>
   )
-}
-
-function docToCommandLinkItem(doc: DocPreview): CommandLinkItem {
-  const isComponent = doc.category === "components"
-
-  return {
-    title: doc.title,
-    href: isComponent ? `/components/${doc.slug}` : `/blog/${doc.slug}`,
-    keywords: isComponent ? ["component"] : undefined,
-    icon: isComponent ? <ComponentIcon variant={doc.slug} /> : undefined,
-  }
 }

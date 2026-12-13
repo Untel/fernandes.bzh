@@ -44,6 +44,6 @@ export function BrandWordmark(props: React.ComponentProps<"svg">) {
   )
 }
 
-export function getWordmarkSVG(color: string) {
+export function getWordmarkSVG(color: string = "currentColor") {
   return `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 2048 256"><defs><linearGradient id="brand-wordmark-gradient" x1="0" y1="256" x2="256" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fb923c"/><stop offset="0.5" stop-color="#e879f9"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><path d="${SPARKLE_PATH}" fill="url(#brand-wordmark-gradient)"/><text x="296" y="50%" dominant-baseline="central" font-family="${WORDMARK_FONT}" font-weight="800" font-size="200" letter-spacing="-8" fill="${color}">fernandes.bzh</text></svg>`
 }

@@ -8,38 +8,37 @@ export const USER: User = {
   gender: "male",
   pronouns: "he/him",
   bio: "Agentic engineer crafting polished web products with TypeScript and AI tooling.",
-  flipSentences: [
-    "Agentic Engineer",
-    "Full-Stack Developer",
-    "React & Node Specialist",
-    "42 Alumnus",
+  taglines: [
+    "Agentic engineer crafting polished web products.",
+    "Software Engineer at Vocca.",
+    "Full-stack, TypeScript all the way down.",
+    "42 Paris alumnus.",
   ],
   address: "Paris, France",
-  // +33632704782, base64 encoded
-  phoneNumber: "KzMzNjMyNzA0Nzgy",
-  // adrien@fernandes.bzh, base64 encoded
-  email: "YWRyaWVuQGZlcm5hbmRlcy5iemg=",
+  phoneNumberB64: "KzMzNjMyNzA0Nzgy", // E.164 format, base64 encoded
+  emailB64: "YWRyaWVuQGZlcm5hbmRlcy5iemg=", // base64 encoded
   website: "https://fernandes.bzh",
-  jobTitle: "Agentic Engineer",
+  jobTitle: "Software Engineer",
   jobs: [
     {
-      title: "Agentic Engineer",
-      company: "Tandem",
-      website: "https://usetandem.ai",
-      experienceId: "tandem",
+      title: "Software Engineer",
+      company: "Vocca",
+      website: "https://vocca.com",
+      experienceId: "vocca",
     },
   ],
-  about: `
-- Breton-born, Paris-based JS/TS engineer. I like products that ship and code that won't make me wince in six months.
-- Founding engineer at [Tandem](https://usetandem.ai), building the web product. Before that, co-founded [Qeels](https://qeels.com) and ran engineering for two years.
+  about: `- Breton-born, Paris-based JS/TS engineer. I like products that ship and code that won't make me wince in six months.
+- Engineer at [Vocca](https://vocca.com), building the AI platform clinics and hospitals use to talk with their patients — voice, WhatsApp, RCS and SMS.
+- Before that: founding engineer at [Tandem](https://usetandem.ai), co-founder & CTO of [Qeels](https://qeels.io) (Station F), and years of freelance work.
 - Studied at [42 Paris](https://42.fr) — mostly C, processes, and sockets. Still helps when a Node bug turns out to live a layer below.
-- Stack I reach for: TypeScript, React, Next.js, React Native/Expo, Node, Bun, NestJS, Postgres, Docker.
 - Side experiments and half-finished ideas live at [github.com/Untel](https://github.com/Untel).
 `,
   avatar: "/photo.png",
-  // TODO: generate a custom OG image and host it (see scripts/capture.mts)
-  ogImage: "",
-  // TODO: optional — record a name pronunciation audio clip and host it
+  avatarOutline: "/photo.png",
+  avatarMonochrome: "/photo.png",
+  ogImage:
+    "/og/simple?title=Adrien%20Fernandes&description=Agentic%20engineer%20crafting%20polished%20web%20products%20with%20TypeScript%20and%20AI%20tooling.",
+  ogVideo: "",
   namePronunciationUrl: "",
   timeZone: "Europe/Paris",
   keywords: [
@@ -48,11 +47,12 @@ export const USER: User = {
     "adriuntel",
     "fernandes.bzh",
     "agentic engineer paris",
+    "software engineer paris",
     "react developer",
     "next.js developer",
     "react native developer",
     "42 alumni",
-    "tandem",
+    "vocca",
   ],
-  dateCreated: "2026-04-20",
+  dateCreated: "2026-04-20", // YYYY-MM-DD
 }

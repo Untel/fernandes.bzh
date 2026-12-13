@@ -1,24 +1,35 @@
-import type { SocialLink } from "../types/social-links"
+import type { SocialProfile } from "@/features/portfolio/types/social-links"
 
-// TODO: drop self-hosted icons under /public/link-icons or keep using
-// chanhdai's CDN until you build your own. The remote URLs work as-is.
-export const SOCIAL_LINKS: SocialLink[] = [
-  {
-    icon: "https://assets.chanhdai.com/images/link-icons/github.webp?v=2",
+/**
+ * Keyed registry of social profiles — the single source of truth. Icons are
+ * bound separately in `social-link-icons.tsx` (keyed by the same `SocialName`),
+ * so adding a profile here forces the icon map to stay in sync at compile time.
+ */
+export const SOCIAL = {
+  github: {
     title: "GitHub",
-    subtitle: "Untel",
+    handle: "Untel",
     href: "https://github.com/Untel",
+    sameAs: true,
   },
-  {
-    icon: "https://assets.chanhdai.com/images/link-icons/linkedin.webp?v=2",
+  linkedin: {
     title: "LinkedIn",
-    subtitle: "adrienfernandes",
+    handle: "adrienfernandes",
     href: "https://www.linkedin.com/in/adrienfernandes/",
+    sameAs: true,
   },
-  {
-    icon: "https://assets.chanhdai.com/images/link-icons/x.webp?v=2",
-    title: "X",
-    subtitle: "@adriuntel",
+  x: {
+    title: "𝕏",
+    handle: "@adriuntel",
     href: "https://x.com/adriuntel",
+    sameAs: true,
   },
-]
+} satisfies Record<string, SocialProfile>
+
+export type SocialName = keyof typeof SOCIAL
+
+export type SocialLink = SocialProfile & { name: SocialName }
+
+export const SOCIAL_LINKS: SocialLink[] = (
+  Object.entries(SOCIAL) as [SocialName, SocialProfile][]
+).map(([name, profile]) => ({ name, ...profile }))

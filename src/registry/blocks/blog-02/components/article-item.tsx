@@ -31,13 +31,11 @@ export function ArticleItem({
           alt={title}
           className="size-full rounded-xl object-cover"
         />
-        <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-black/10 ring-inset dark:ring-white/10" />
+        <div className="pointer-events-none absolute inset-0 rounded-xl inset-ring-1 inset-ring-black/10 dark:inset-ring-white/10" />
       </div>
 
       <div className="flex flex-col gap-2 p-2">
-        <h3 className="text-lg leading-tight font-medium text-balance">
-          {title}
-        </h3>
+        <h3 className="text-lg/tight font-medium text-balance">{title}</h3>
 
         <dl>
           <dt className="sr-only">Published on</dt>

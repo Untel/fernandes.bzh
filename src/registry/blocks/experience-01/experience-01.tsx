@@ -5,10 +5,10 @@ import { WorkExperience } from "@/registry/components/work-experience"
 
 export function Experience01() {
   return (
-    <div className="max-w-screen overflow-x-hidden">
-      <div className="container mx-auto px-4 py-8">
-        <div className="border-x border-line">
-          <h2 className="screen-line-top screen-line-bottom ml-4 font-heading text-3xl font-semibold tracking-tight">
+    <div className="max-w-screen overflow-x-clip">
+      <div className="container mx-auto px-4">
+        <div className="border-x border-line py-8">
+          <h2 className="screen-line-top screen-line-bottom ml-4 font-heading text-3xl font-medium tracking-tight">
             Experience
           </h2>
 

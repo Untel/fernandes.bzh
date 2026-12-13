@@ -1,33 +1,41 @@
 "use client"
 
-import { TypeIcon } from "lucide-react"
-import { useTheme } from "next-themes"
-import { toast } from "sonner"
-
 import { copyText } from "@/utils/copy"
+import { useTiks } from "@rexa-developer/tiks/react"
+import { ArrowUpRight, Type } from "lucide-react"
 
-import { BrandMark, getMarkSVG } from "./brand-mark"
-import { getWordmarkSVG } from "./brand-wordmark"
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuSeparator,
   ContextMenuTrigger,
-} from "./ui/context-menu"
+} from "@/components/ui/context-menu"
+import { toast } from "@/components/ui/toast"
+
+import { BrandMark, getMarkSVG } from "./brand-mark"
+import { getWordmarkSVG } from "./brand-wordmark"
 
 export function BrandContextMenu({ children }: { children: React.ReactNode }) {
-  const { resolvedTheme } = useTheme()
+  const { success } = useTiks()
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
+      <ContextMenuTrigger>{children}</ContextMenuTrigger>
 
       <ContextMenuContent className="w-fit">
+        <ContextMenuItem render={<a href="/" target="_blank" />}>
+          <ArrowUpRight />
+          Open Link in New Tab
+        </ContextMenuItem>
+
+        <ContextMenuSeparator />
+
         <ContextMenuItem
           onClick={() => {
-            const svg = getMarkSVG()
-            copyText(svg)
-            toast.success("Mark as SVG copied")
+            copyText(getMarkSVG())
+            toast.add({ type: "success", title: "Mark as SVG copied" })
+            success()
           }}
         >
           <BrandMark />
@@ -36,19 +44,17 @@ export function BrandContextMenu({ children }: { children: React.ReactNode }) {
 
         <ContextMenuItem
           onClick={() => {
-            const svg = getWordmarkSVG(
-              resolvedTheme === "light" ? "#000" : "#fff"
-            )
-            copyText(svg)
-            toast.success("Logotype as SVG copied")
+            copyText(getWordmarkSVG())
+            toast.add({ type: "success", title: "Logotype as SVG copied" })
+            success()
           }}
         >
-          <TypeIcon />
+          <Type />
           Copy Logotype as SVG
         </ContextMenuItem>
-
-        {/* TODO: add brand guidelines page and downloadable brand assets */}
       </ContextMenuContent>
     </ContextMenu>
   )
 }
+
+export default BrandContextMenu

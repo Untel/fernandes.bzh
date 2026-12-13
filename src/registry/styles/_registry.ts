@@ -12,11 +12,11 @@ export const styles: Registry["items"] = [
     },
     css: {
       "@utility screen-line-top": {
-        "@apply relative before:absolute before:top-0 before:-left-[100vw] before:-z-1 before:h-px before:w-[200vw] before:bg-line":
+        "@apply relative before:absolute before:top-0 before:left-[-100vw] before:-z-1 before:h-px before:w-[200vw] before:bg-line":
           {},
       },
       "@utility screen-line-bottom": {
-        "@apply relative after:absolute after:bottom-0 after:-left-[100vw] after:-z-1 after:h-px after:w-[200vw] after:bg-line":
+        "@apply relative after:absolute after:bottom-0 after:left-[-100vw] after:-z-1 after:h-px after:w-[200vw] after:bg-line":
           {},
       },
     },
@@ -52,6 +52,7 @@ export const styles: Registry["items"] = [
         },
       },
     },
+    categories: ["effects"],
     docs: "https://chanhdai.com/components/theme-toggle-effect",
   },
   {
@@ -85,6 +86,7 @@ export const styles: Registry["items"] = [
         },
       },
     },
+    categories: ["effects"],
     docs: "https://chanhdai.com/components/theme-toggle-effect",
   },
   {
@@ -118,6 +120,7 @@ export const styles: Registry["items"] = [
         },
       },
     },
+    categories: ["effects"],
     docs: "https://chanhdai.com/components/theme-toggle-effect",
   },
   {
@@ -155,6 +158,7 @@ export const styles: Registry["items"] = [
         },
       },
     },
+    categories: ["effects"],
     docs: "https://chanhdai.com/components/theme-toggle-effect",
   },
   {
@@ -191,6 +195,7 @@ export const styles: Registry["items"] = [
         },
       },
     },
+    categories: ["effects"],
     docs: "https://chanhdai.com/components/theme-toggle-effect",
   },
   {
@@ -239,6 +244,7 @@ export const styles: Registry["items"] = [
         },
       },
     },
+    categories: ["effects"],
     docs: "https://chanhdai.com/components/theme-toggle-effect",
   },
   {
@@ -274,6 +280,29 @@ export const styles: Registry["items"] = [
         },
       },
     },
+    categories: ["effects"],
     docs: "https://chanhdai.com/components/theme-toggle-effect",
+  },
+  {
+    name: "thin-scrollbar",
+    type: "registry:style",
+    css: {
+      "@layer base": {
+        "::-webkit-scrollbar": {
+          width: "5px",
+        },
+        "::-webkit-scrollbar-track": {
+          background: "transparent",
+        },
+        "::-webkit-scrollbar-thumb": {
+          background: "var(--border)",
+          "border-radius": "5px",
+        },
+        "*": {
+          "scrollbar-width": "thin",
+          "scrollbar-color": "var(--border) transparent",
+        },
+      },
+    },
   },
 ]

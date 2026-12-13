@@ -1,4 +1,3 @@
-import { Slot } from "radix-ui"
 import React from "react"
 
 import { cn } from "@/lib/utils"
@@ -8,7 +7,7 @@ function Panel({ className, ...props }: React.ComponentProps<"section">) {
     <section
       data-slot="panel"
       className={cn(
-        "screen-line-top screen-line-bottom border-x border-line",
+        "screen-line-top screen-line-bottom border-x border-x-line",
         className
       )}
       {...props}
@@ -20,27 +19,22 @@ function PanelHeader({ className, ...props }: React.ComponentProps<"header">) {
   return (
     <header
       data-slot="panel-header"
-      className={cn(
-        "screen-line-bottom px-4 has-data-[slot=panel-description]:*:data-[slot=panel-title]:screen-line-bottom",
-        className
-      )}
+      className={cn("screen-line-bottom px-4", className)}
       {...props}
     />
   )
 }
 
 function PanelTitle({
+  as: Comp = "h2",
   className,
-  asChild = false,
   ...props
-}: React.ComponentProps<"h2"> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "h2"
-
+}: React.ComponentProps<"h2"> & { as?: "h2" | "div" }) {
   return (
     <Comp
       data-slot="panel-title"
       className={cn(
-        "font-heading text-3xl font-semibold tracking-tight",
+        "group/panel-title font-heading text-3xl font-medium tracking-tight text-balance",
         className
       )}
       {...props}
@@ -52,7 +46,7 @@ function PanelTitleSup({ className, ...props }: React.ComponentProps<"sup">) {
   return (
     <sup
       className={cn(
-        "-top-[0.75em] ml-1 text-sm font-medium tracking-normal text-muted-foreground",
+        "top-[-0.75em] ml-1 text-sm font-medium tracking-normal text-muted-foreground",
         className
       )}
       {...props}

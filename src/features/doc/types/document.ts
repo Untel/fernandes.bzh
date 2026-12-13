@@ -7,7 +7,9 @@ export type DocMetadata = {
    */
   image?: string
   /**
-   * Category identifier/slug used for filtering (see getDocsByCategory).
+   * Category identifier, derived from the doc's content subfolder
+   * (e.g. `content/components/*` → "components"). Not declared in frontmatter;
+   * injected when docs are read. Used for filtering (see getDocsByCategory).
    */
   category?: string
   /**
@@ -19,6 +21,10 @@ export type DocMetadata = {
    * Flag to pin the post to the top of the list.
    */
   pinned?: boolean
+  /**
+   * Set to `false` to hide the ad unit on the doc page. Ads show by default.
+   */
+  ads?: boolean
   /**
    * Post creation date as an ISO date string (e.g. YYYY-MM-DD). Used for sorting.
    */
