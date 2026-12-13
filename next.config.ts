@@ -1,12 +1,7 @@
 import type { NextConfig } from "next"
 
-const acceptsMarkdown = {
-  type: "header" as const,
-  key: "accept",
-  value: "(?<accept>.*text/markdown.*)",
-}
-
 const nextConfig: NextConfig = {
+  output: "export",
   /**
    * Stamped once per build and inlined. Reading the clock at render time would
    * instead report whenever a page was regenerated, which drifts on the ISR
@@ -52,6 +47,7 @@ const nextConfig: NextConfig = {
       },
     ],
     qualities: [75, 100],
+    unoptimized: true,
   },
   compiler:
     process.env.NODE_ENV === "production"
@@ -61,43 +57,6 @@ const nextConfig: NextConfig = {
           },
         }
       : undefined,
-  async redirects() {
-    return [
-      {
-        source: "/llms-full.txt",
-        destination: "/llms.txt",
-        permanent: true,
-      },
-    ]
-  },
-  async rewrites() {
-    return {
-      // beforeFiles so these run before prerendered pages are served;
-      // afterFiles rewrites never fire for SSG pages on Vercel, which
-      // silently breaks Accept-based markdown negotiation in production
-      beforeFiles: [
-        {
-          source: "/index.md",
-          destination: "/llms.txt",
-        },
-        {
-          source: "/",
-          destination: "/llms.txt",
-          has: [acceptsMarkdown],
-        },
-      ],
-      afterFiles: [],
-      // Agents get a Markdown 404 instead of the HTML page, for unknown
-      // .md doc URLs and for any missing path requested as Markdown.
-      fallback: [
-        {
-          source: "/:path*",
-          destination: "/not-found.md",
-          has: [acceptsMarkdown],
-        },
-      ],
-    }
-  },
 }
 
 export default nextConfig

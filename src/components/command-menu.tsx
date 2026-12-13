@@ -127,7 +127,7 @@ const SOCIAL_LINK_ITEMS: CommandLinkItem[] = SOCIAL_LINKS.map((item) => ({
 const OTHER_LINK_ITEMS: CommandLinkItem[] = [
   {
     title: "Download vCard",
-    href: "/vcard",
+    href: "/vcard.vcf",
     kind: "command",
     icon: <DownloadIcon />,
   },

@@ -36,8 +36,7 @@ export const USER: User = {
   avatar: "/photo.png",
   avatarOutline: "/photo.png",
   avatarMonochrome: "/photo.png",
-  ogImage:
-    "/og/simple?title=Adrien%20Fernandes&description=Agentic%20engineer%20crafting%20polished%20web%20products%20with%20TypeScript%20and%20AI%20tooling.",
+  ogImage: "/og.png",
   ogVideo: "",
   namePronunciationUrl: "",
   timeZone: "Europe/Paris",

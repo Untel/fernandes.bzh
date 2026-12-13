@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { ImageResponse } from "next/og"
 
-import { clampParam } from "../params"
+import { USER } from "@/features/portfolio/data/user"
 
 const geistSemiBold = readFileSync(
   join(process.cwd(), "src/assets/fonts/Geist-SemiBold.ttf")
@@ -12,11 +12,11 @@ const geistMonoRegular = readFileSync(
   join(process.cwd(), "src/assets/fonts/GeistMono-Regular.ttf")
 )
 
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url)
+export const dynamic = "force-static"
 
-  const title = clampParam(searchParams.get("title"), 160)
-  const description = clampParam(searchParams.get("description"), 320)
+export async function GET() {
+  const title = USER.displayName
+  const description = USER.bio
 
   return new ImageResponse(
     <div tw="flex h-full w-full bg-black text-zinc-50">

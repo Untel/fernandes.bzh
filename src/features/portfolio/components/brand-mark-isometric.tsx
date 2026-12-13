@@ -75,7 +75,13 @@ function line(a: [number, number, number], b: [number, number, number]) {
   return `M${fmt(p.x)} ${fmt(p.y)}L${fmt(q.x)} ${fmt(q.y)}`
 }
 
-type CellShape = { key: string; faces: string; top: string; edges: string }
+type CellShape = {
+  key: string
+  faces: string
+  sideEdges: string
+  top: string
+  topEdges: string
+}
 
 function buildCells(h: number): CellShape[] {
   return CELLS.map(({ u, v }) => {
@@ -84,6 +90,7 @@ function buildCells(h: number): CellShape[] {
 
     const faces: string[] = []
     const edges: string[] = []
+    const topEdges: string[] = []
 
     if (hasLeft) {
       faces.push(
@@ -117,10 +124,10 @@ function buildCells(h: number): CellShape[] {
     }
 
     // Top outline: only where the neighbouring cell is empty.
-    if (!filled(u, v - 1)) edges.push(line([u, v, h], [u + 1, v, h]))
-    if (!filled(u + 1, v)) edges.push(line([u + 1, v, h], [u + 1, v + 1, h]))
-    if (!filled(u, v + 1)) edges.push(line([u, v + 1, h], [u + 1, v + 1, h]))
-    if (!filled(u - 1, v)) edges.push(line([u, v, h], [u, v + 1, h]))
+    if (!filled(u, v - 1)) topEdges.push(line([u, v, h], [u + 1, v, h]))
+    if (!filled(u + 1, v)) topEdges.push(line([u + 1, v, h], [u + 1, v + 1, h]))
+    if (!filled(u, v + 1)) topEdges.push(line([u, v + 1, h], [u + 1, v + 1, h]))
+    if (!filled(u - 1, v)) topEdges.push(line([u, v, h], [u, v + 1, h]))
 
     return {
       key: `${u}-${v}`,
@@ -131,7 +138,8 @@ function buildCells(h: number): CellShape[] {
         [u + 1, v + 1, h],
         [u, v + 1, h],
       ]),
-      edges: edges.join(""),
+      sideEdges: edges.join(""),
+      topEdges: topEdges.join(""),
     }
   })
 }
@@ -205,6 +213,8 @@ export function BrandMarkIsometric() {
   }, [shouldReduceMotion, isInView, mouseX, mouseY])
 
   const cells = buildCells(currentDepth)
+  const tops = cells.map((cell) => cell.top).join("")
+  const topEdges = cells.map((cell) => cell.topEdges).join("")
 
   return (
     <motion.svg
@@ -266,16 +276,27 @@ export function BrandMarkIsometric() {
       {cells.map((cell) => (
         <g key={cell.key}>
           <path className="fill-background" d={cell.faces} />
-          <path className="fill-background" d={cell.top} />
-          <path fill={`url(#${ids.facePattern})`} d={cell.top} />
-          <path d={cell.edges} stroke="var(--stroke)" strokeLinecap="square" />
           <path
-            d={cell.edges}
+            d={cell.sideEdges}
+            stroke="var(--stroke)"
+            strokeLinecap="square"
+          />
+          <path
+            d={cell.sideEdges}
             stroke={`url(#${ids.radialGradient})`}
             strokeLinecap="square"
           />
         </g>
       ))}
+
+      <path className="fill-background" d={tops} />
+      <path fill={`url(#${ids.facePattern})`} d={tops} />
+      <path d={topEdges} stroke="var(--stroke)" strokeLinecap="square" />
+      <path
+        d={topEdges}
+        stroke={`url(#${ids.radialGradient})`}
+        strokeLinecap="square"
+      />
 
       <g
         className="pointer-events-none text-dimension max-sm:hidden"

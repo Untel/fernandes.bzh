@@ -37,6 +37,7 @@ const BUILD_DATE = dateFormatter.format(
 )
 
 function resolveEnvironment(): BuildEnvironment {
+  if (process.env.GITHUB_ACTIONS === "true") return "production"
   const vercelEnv = process.env.VERCEL_ENV
   return vercelEnv === "production" || vercelEnv === "preview"
     ? vercelEnv
@@ -45,7 +46,7 @@ function resolveEnvironment(): BuildEnvironment {
 
 export function getBuildInfo(): BuildInfo {
   const environment = resolveEnvironment()
-  const commitSha = process.env.VERCEL_GIT_COMMIT_SHA
+  const commitSha = process.env.GITHUB_SHA ?? process.env.VERCEL_GIT_COMMIT_SHA
 
   return {
     commitShortSha: commitSha?.slice(0, SHORT_SHA_LENGTH) ?? null,

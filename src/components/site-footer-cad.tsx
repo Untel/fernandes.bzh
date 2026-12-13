@@ -53,10 +53,9 @@ export function SiteFooterCad() {
             </Field>
 
             <Field label="Deployed on">
-              <span className="font-sans" aria-hidden>
-                ▲
-              </span>
-              <span className="sr-only">Vercel</span>
+              <FooterLink href="https://pages.github.com">
+                GitHub Pages
+              </FooterLink>
             </Field>
 
             <Field label="Source code">
@@ -91,7 +90,7 @@ export function SiteFooterCad() {
                   <FooterLink href="/llms.txt">llms.txt</FooterLink>
                 </li>
                 <li>
-                  <FooterLink href="/index.md">index.md</FooterLink>
+                  <FooterLink href="/about.md">about.md</FooterLink>
                 </li>
               </ul>
             </Field>
